@@ -1,0 +1,21 @@
+# Dependensi dan hasil build dihasilkan kembali saat deploy
+node_modules/
+dist/
+.vite/
+.vercel/
+coverage/
+
+# Kredensial dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+*.local
+
+# Log dan file editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc

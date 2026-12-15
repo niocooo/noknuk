@@ -1,0 +1,4 @@
+import {readFileSync} from 'node:fs'; const assetMap=JSON.parse(readFileSync(new URL('./flat-assets-map.json',import.meta.url)));
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {CERTIFICATES} from './src__tkj__certificates.js';import {resolvePage} from './src__tkj__routes.js';
+test('tiga sertifikat tersedia di halaman terpisah dengan status sesuai',()=>{assert.equal(resolvePage('/sertifikat.html'),'sertifikat');assert.equal(CERTIFICATES.length,3);assert.deepEqual(CERTIFICATES.map(c=>c.status),['Peserta','Peserta','Penulis Terpilih Nasional']);assert.ok(CERTIFICATES.every(c=>c.level==='Nasional'))});
+test('setiap gambar dan unggahan asli tersedia sebagai PNG',async()=>{for(const c of CERTIFICATES)for(const path of [c.image,c.original]){const bytes=await readFile(new URL('./'+assetMap[path],import.meta.url));assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a')}});

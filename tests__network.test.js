@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {parseIPv4,validMask,validateConfig,addLink,ping} from './src__tkj__network.js';
+const nodes=[{id:'a',name:'PC A',type:'pc',ip:'192.168.1.2',mask:'255.255.255.0',gateway:'192.168.1.1'},{id:'b',name:'PC B',type:'pc',ip:'192.168.1.3',mask:'255.255.255.0',gateway:'192.168.1.1'},{id:'s',name:'Switch',type:'switch'},{id:'r',name:'Router',type:'router',ip:'192.168.1.1',mask:'255.255.255.0',gateway:''}];
+test('parser IPv4 dan subnet mask valid',()=>{assert.equal(parseIPv4('192.168.1.1'),3232235777);assert.equal(parseIPv4('256.1.1.1'),null);assert.equal(parseIPv4('1.2.3'),null);assert.equal(validMask('255.255.255.0'),true);assert.equal(validMask('255.0.255.0'),false)});
+test('gateway diverifikasi',()=>{assert.equal(validateConfig(nodes[0]),null);assert.match(validateConfig({...nodes[0],gateway:'192.168.2.1'}),/subnet/)});
+test('kabel menghindari duplikat dan loop',()=>{assert.equal(addLink([], 'a','a',nodes).ok,false);let r=addLink([],'a','s',nodes);assert.equal(r.ok,true);assert.equal(addLink(r.links,'s','a',nodes).ok,false)});
+test('ping sukses melalui switch dan gagal jika putus',()=>{assert.equal(ping(nodes,[['a','s'],['s','b']],'a','b').ok,true);assert.equal(ping(nodes,[['a','s']],'a','b').ok,false)});
+test('router bukan switch transit, subnet berbeda tidak dirouting',()=>{assert.equal(ping(nodes,[['a','r'],['r','b']],'a','b').ok,false);let changed=nodes.map(x=>x.id==='b'?{...x,ip:'192.168.2.3',gateway:''}:x);assert.match(ping(changed,[['a','s'],['s','b']],'a','b').message,/Routing/)});
+test('IP duplikat ditolak',()=>{let changed=nodes.map(x=>x.id==='b'?{...x,ip:'192.168.1.2'}:x);assert.match(ping(changed,[['a','b']],'a','b').message,/konflik/)});
